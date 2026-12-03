@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Distributed System Architecture — Full Stack Blueprint</title>
+<style>
+  :root{
+    --bg:#0A1120;
+    --bg-grid:#0E1830;
+    --panel:#101B33;
+    --panel-2:#0C1728;
+    --border:#22314F;
+    --border-soft:#1A263F;
+    --text:#DCE6F5;
+    --text-dim:#7C8BA8;
+    --text-faint:#4C5C7D;
+
+    --c-client:#5EEAD4;
+    --c-edge:#A78BFA;
+    --c-security:#FB7185;
+    --c-gateway:#FBBF24;
+    --c-zone:#38BDF8;
+    --c-cache:#F472B6;
+    --c-queue:#A3E635;
+    --c-db:#34D399;
+    --c-storage:#FB923C;
+    --c-observe:#818CF8;
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+
+  body{
+    background:
+      linear-gradient(var(--bg-grid) 1px, transparent 1px) 0 0/40px 40px,
+      linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px) 0 0/40px 40px,
+      var(--bg);
+    color:var(--text);
+    font-family: 'JetBrains Mono','SF Mono',Consolas,monospace;
+    padding:32px 16px 80px;
+    min-height:100vh;
+  }
+
+  /* ---------- Header ---------- */
+  .header{
+    max-width:1400px;
+    margin:0 auto 36px;
+    border:1px solid var(--border);
+    background:var(--panel);
+    padding:22px 28px;
+    position:relative;
+    overflow:hidden;
+  }
+  .header::before{
+    content:"";
+    position:absolute; top:0; left:0; height:3px; width:100%;
+    background:linear-gradient(90deg,var(--c-client),var(--c-edge),var(--c-security),var(--c-gateway),var(--c-zone),var(--c-cache),var(--c-queue),var(--c-db),var(--c-storage),var(--c-observe));
+  }
+  .eyebrow{
+    font-size:11px; letter-spacing:.18em; color:var(--text-faint); text-transform:uppercase;
+  }
+  .title{
+    font-size:26px; font-weight:700; color:#fff; margin-top:6px; letter-spacing:-0.01em;
+  }
+  .title span{color:var(--c-zone);}
+  .subtitle{
+    font-size:12.5px; color:var(--text-dim); margin-top:8px; max-width:800px; line-height:1.6;
+  }
+  .subtitle a{color:var(--c-edge); text-decoration:none; border-bottom:1px dashed var(--c-edge);}
+
+  .layout{
+    max-width:1400px; margin:0 auto;
+    display:grid;
+    grid-template-columns: 1fr 300px;
+    gap:24px;
+    align-items:start;
+  }
+
+  /* ---------- Flow column ---------- */
+  .flow{ display:flex; flex-direction:column; align-items:stretch; }
+
+  .layer{
+    border:1px solid var(--border);
+    background:var(--panel);
+    padding:18px 20px 20px;
+    position:relative;
+  }
+  .layer + .layer{ margin-top:0; }
+
+  .layer-head{
+    display:flex; align-items:center; gap:10px; margin-bottom:14px;
+  }
+  .tag{
+    font-size:10px; letter-spacing:.14em; color:var(--text-faint); text-transform:uppercase;
+    border:1px solid var(--border-soft); padding:2px 8px;
+  }
+  .layer-title{ font-size:14px; font-weight:700; color:#fff; }
+  .layer-desc{ font-size:11px; color:var(--text-dim); margin-left:auto; text-align:right; max-width:52%; line-height:1.5;}
+
+  .row{ display:flex; gap:14px; flex-wrap:wrap; }
+  .row.center{ justify-content:center; }
+
+  .node{
+    border:1px solid var(--nc, var(--border));
+    background:var(--panel-2);
+    padding:10px 14px;
+    min-width:120px;
+    flex:1 1 120px;
+    position:relative;
+  }
+  .node .dot{
+    width:6px;height:6px;border-radius:50%;
+    background:var(--nc, var(--c-zone));
+    display:inline-block; margin-right:7px;
+    box-shadow:0 0 8px var(--nc, var(--c-zone));
+  }
+  .node .n-title{ font-size:12px; font-weight:700; color:#fff; }
+  .node .n-sub{ font-size:10.5px; color:var(--text-dim); margin-top:5px; line-height:1.5; }
+
+  /* connector arrow between layers */
+  .flow-arrow{
+    display:flex; flex-direction:column; align-items:center;
+    padding:6px 0;
+    position:relative;
+  }
+  .flow-arrow .line{
+    width:1px; height:22px;
+    background:repeating-linear-gradient(to bottom, var(--text-faint) 0 4px, transparent 4px 8px);
+  }
+  .flow-arrow .chev{
+    width:9px;height:9px;
+    border-right:1px solid var(--text-faint);
+    border-bottom:1px solid var(--text-faint);
+    transform:rotate(45deg);
+    margin-top:-4px;
+  }
+
+  /* Zones layer special: 3 columns */
+  .zones-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:14px;
+  }
+  .zone-box{
+    border:1px dashed var(--c-zone);
+    padding:12px;
+    background:rgba(56,189,248,0.03);
+  }
+  .zone-label{
+    font-size:10px; color:var(--c-zone); letter-spacing:.1em; text-transform:uppercase; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;
+  }
+  .zone-label .live{
+    width:6px;height:6px;border-radius:50%;background:var(--c-zone); box-shadow:0 0 6px var(--c-zone);
+  }
+  .zone-box .node{ margin-bottom:8px; min-width:0; }
+  .zone-box .node:last-child{ margin-bottom:0; }
+
+  /* compute toggle */
+  .toggle-wrap{
+    display:flex; align-items:center; gap:8px; font-size:10px; color:var(--text-dim);
+    margin-bottom:10px; letter-spacing:.05em;
+  }
+  .toggle{
+    width:38px; height:18px; border:1px solid var(--c-zone); position:relative; cursor:pointer;
+    background:var(--panel-2);
+  }
+  .toggle .knob{
+    width:14px; height:14px; background:var(--c-zone); position:absolute; top:1px; left:1px;
+    transition:left .2s ease;
+  }
+  .toggle.on .knob{ left:21px; }
+  .toggle:focus-visible{ outline:2px solid var(--c-zone); outline-offset:2px; }
+  .mode-label{ color:#fff; font-weight:700; }
+
+  .compute-panel{ display:none; }
+  .compute-panel.active{ display:block; }
+
+  .svc-mesh{ display:flex; gap:8px; flex-wrap:wrap; }
+  .svc{
+    border:1px solid var(--c-zone); padding:6px 9px; font-size:10px; background:var(--panel-2); color:var(--text);
+    display:flex; align-items:center; gap:6px;
+  }
+  .svc .dot{ width:5px;height:5px; }
+
+  /* DB chain */
+  .db-chain{
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+  }
+  .db-chain .arrow-h{ color:var(--text-faint); font-size:16px; }
+
+  /* footer notes panel */
+  .side{
+    position:sticky; top:24px;
+    display:flex; flex-direction:column; gap:16px;
+  }
+  .panel-box{
+    border:1px solid var(--border);
+    background:var(--panel);
+    padding:16px 18px;
+  }
+  .panel-box h3{
+    font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--text-faint); margin-bottom:12px;
+  }
+  .chip-grid{ display:flex; flex-wrap:wrap; gap:6px; }
+  .chip{
+    font-size:10px; border:1px solid var(--border-soft); color:var(--text-dim);
+    padding:4px 8px; background:var(--panel-2); cursor:default;
+  }
+  .chip:hover{ border-color:var(--c-edge); color:#fff; }
+
+  .legend-item{ display:flex; align-items:center; gap:8px; font-size:11px; color:var(--text-dim); margin-bottom:8px;}
+  .legend-item:last-child{ margin-bottom:0; }
+  .legend-dot{ width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+
+  .ref-link{
+    font-size:11px; color:var(--text-dim); line-height:1.7;
+  }
+  .ref-link a{ color:var(--c-client); text-decoration:none; border-bottom:1px dashed var(--c-client);}
+
+  .principles li{
+    font-size:11px; color:var(--text-dim); line-height:1.6; margin-bottom:8px; padding-left:14px; position:relative;
+  }
+  .principles li::before{
+    content:"›"; position:absolute; left:0; color:var(--c-observe); font-weight:700;
+  }
+  .principles li:last-child{ margin-bottom:0; }
+
+  @media (max-width:980px){
+    .layout{ grid-template-columns:1fr; }
+    .zones-grid{ grid-template-columns:1fr; }
+    .side{ position:static; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="eyebrow">System Design · Reference Architecture</div>
+  <div class="title">Distributed System <span>Blueprint</span></div>
+  <div class="subtitle">
+    An end-to-end request path through a modern, highly-available distributed application — from client to database and back.
+    Layout and terminology follow common patterns popularized by <a href="https://bytebytego.com" target="_blank">ByteByteGo</a> system design references.
+  </div>
+</div>
+
+<div class="layout">
+
+  <!-- ============ MAIN FLOW ============ -->
+  <div class="flow">
+
+    <!-- CLIENTS -->
+    <div class="layer">
+      <div class="layer-head">
+        <span class="tag">01 · Client</span>
+        <span class="layer-title">Clients</span>
+        <span class="layer-desc">Entry points that issue requests over HTTPS / WebSockets</span>
+      </div>
+      <div class="row center">
+        <div class="node" style="--nc:var(--c-client)"><span class="dot"></span><span class="n-title">Web App</span><div class="n-sub">Browser · SPA / SSR</div></div>
+        <div class="node" style="--nc:var(--c-client)"><span class="dot"></span><span class="n-title">Mobile App</span><div class="n-sub">iOS / Android</div></div>
+        <div class="node" style="--nc:var(--c-client)"><span class="dot"></span><span class="n-title">3rd-Party / IoT</span><div class="n-sub">Partner APIs, devices</div></div>
+      </div>
+    </div>
+
+    <div class="flow-arrow"><div class="line"></div><div class="chev"></div></div>
+
+    <!-- DNS + CDN + WAF -->
+    <div class="layer">
+      <div class="layer-head">
+        <span class="tag">02 · Edge</span>
+        <span class="layer-title">DNS · CDN · Edge Security</span>
+        <span class="layer-desc">Resolves the domain, serves cached static assets, filters bad traffic before it reaches origin</span>
+      </div>
+      <div class="row">
+        <div class="node" style="--nc:var(--c-edge)"><span class="dot"></span><span class="n-title">DNS (GeoDNS)</span><div class="n-sub">Route53 / Cloudflare DNS — latency &amp; geo-based routing</div></div>
+        <div class="node" style="--nc:var(--c-edge)"><span class="dot"></span><span class="n-title">CDN</span><div class="n-sub">Edge cache for static assets, images, video, JS/CSS</div></div>
+        <div class="node" style="--nc:var(--c-security)"><span class="dot"></span><span class="n-title">WAF / DDoS Shield</span><div class="n-sub">Blocks SQLi, XSS, bot &amp; volumetric attacks</div></div>
+        <div class="node" style="--nc:var(--c-security)"><span class="dot"></span><span class="n-title">TLS Termination</span><div class="n-sub">Certificate handling at the edge</div></div>
+      </div>
+    </div>
+
+    <div class="flow-arrow"><div class="line"></div><div class="chev"></div></div>
+
+    <!-- LOAD BALANCER -->
+    <div class="layer">
+      <div class="layer-head">
+        <span class="tag">03 · Traffic Mgmt</span>
+        <span class="layer-title">Load Balancer</span>
+        <span class="layer-desc">Distributes traffic across zones &amp; healthy instances; removes single point of failure</span>
+      </div>
+      <div class="row">
+        <div class="node" style="--nc:var(--c-gateway)"><span class="dot"></span><span class="n-title">Global LB (L4/DNS)</span><div class="n-sub">Cross-region failover &amp; anycast routing</div></div>
+        <div class="node" style="--nc:var(--c-gateway)"><span class="dot"></span><span class="n-title">Regional LB (L7)</span><div class="n-sub">Round-robin · least-conn · weighted · health checks</div></div>
+        <div class="node" style="--nc:var(--c-gateway)"><span class="dot"></span><span class="n-title">API Gateway</span><div class="n-sub">AuthN/Z, rate limiting, request routing, throttling, API versioning</div></div>
+      </div>
+    </div>
+
+    <div class="flow-arrow"><div class="line"></div><div class="chev"></div></div>
+
+    <!-- ZONES / COMPUTE -->
+    <div class="layer">
+      <div class="layer-head">
+        <span class="tag">04 · Compute</span>
+        <span class="layer-title">Availability Zones — Application Tier</span>
+        <span class="layer-desc">Same service deployed redundantly across isolated zones for fault tolerance</span>
+      </div>
+
+      <div class="toggle-wrap">
+        <span class="mode-label" id="modeLabel">Monolith</span> mode ·
+        <div class="toggle" id="computeToggle" title="Switch between Monolith and Microservices architecture" role="switch" aria-checked="false" aria-label="Toggle architecture mode" tabindex="0"><div class="knob"></div></div>
+        <span>toggle Microservices</span>
+      </div>
+
+      <div class="zones-grid">
+        <div class="zone-box">
+          <div class="zone-label"><span>Zone A (us-east-1a)</span><span class="live"></span></div>
+          <div id="zA" class="compute-panel active">
+            <div class="node" style="--nc:var(--c-zone)"><span class="dot"></span><span class="n-title">App Server</span><div class="n-sub">Monolith · autoscaled instance</div></div>
+          </div>
+          <div id="zA-micro" class="compute-panel">
+            <div class="svc-mesh">
+              <div class="svc"><span class="dot" style="background:var(--c-zone)"></span>Auth Svc</div>
+              <div class="svc"><span class="dot" style="background:var(--c-zone)"></span>Order Svc</div>
+              <div class="svc"><span class="dot" style="background:var(--c-zone)"></span>Payment Svc</div>
+              <div class="svc"><span class="dot" style="background:var(--c-zone)"></span>Notify Svc</div>
+            </div>
+          </div>
+        </div>
+        <div class="zone-box">
+          <div class="zone-label"><span>Zone B (us-east-1b)</span><span class="live"></span></div>
+          <div id="zB" class="compute-panel active">
+            <div class="node" style="--nc:var(--c-zone)"><span class="dot"></span><span class="n-title">App Server</span><div class="n-sub">Monolith · autoscaled instance</div></div>
+          </div>
+          <div id="zB-micro" class="compute-panel">
+            <div class="svc-mesh">
+              <div class="svc"><span class="dot" style="background:var(--c-zone)"></span>Auth Svc</div>
+              <div class="svc"><span class="dot" style="background:var(--c-zone)"></span>Order Svc</div>
+              <div class="svc"><span class="dot" style="background:var(--c-zone)"></span>Payment Svc</div>
+              <div class="svc"><span class="dot" style="background:var(--c-zone)"></span>Notify Svc</div>
+            </div>
+          </div>
+        </div>
+        <div class="zone-box">
+          <div class="zone-label"><span>Zone C (us-east-1c)</span><span class="live"></span></div>
+          <div id="zC" class="compute-panel active">
+            <div class="node" style="--nc:var(--c-zone)"><span class="dot"></span><span class="n-title">App Server</span><div class="n-sub">Monolith · autoscaled instance</div></div>
+          </div>
+          <div id="zC-micro" class="compute-panel">
+            <div class="svc-mesh">
+              <div class="svc"><span class="dot" style="background:var(--c-zone)"></span>Auth Svc</div>
+              <div class="svc"><span class="dot" style="background:var(--c-zone)"></span>Order Svc</div>
+              <div class="svc"><span class="dot" style="background:var(--c-zone)"></span>Payment Svc</div>
+              <div class="svc"><span class="dot" style="background:var(--c-zone)"></span>Notify Svc</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:14px">
+        <div class="node" style="--nc:var(--c-zone)"><span class="dot"></span><span class="n-title">Service Discovery</span><div class="n-sub">Consul / Eureka — tracks healthy service instances</div></div>
+        <div class="node" style="--nc:var(--c-zone)"><span class="dot"></span><span class="n-title">Service Mesh</span><div class="n-sub">Istio/Envoy sidecars — retries, circuit breaking, mTLS (microservices only)</div></div>
+        <div class="node" style="--nc:var(--c-zone)"><span class="dot"></span><span class="n-title">Config &amp; Secrets Store</span><div class="n-sub">Vault / Parameter Store</div></div>
+      </div>
+    </div>
+
+    <div class="flow-arrow"><div class="line"></div><div class="chev"></div></div>
+
+    <!-- CACHING + QUEUE -->
+    <div class="layer">
+      <div class="layer-head">
+        <span class="tag">05 · Speed &amp; Decoupling</span>
+        <span class="layer-title">Caching Layer &amp; Message Queue</span>
+        <span class="layer-desc">Cuts DB load and decouples slow / async work from the request path</span>
+      </div>
+      <div class="row">
+        <div class="node" style="--nc:var(--c-cache)"><span class="dot"></span><span class="n-title">Distributed Cache</span><div class="n-sub">Redis / Memcached — cache-aside, TTL, LRU eviction, write-through / write-behind invalidation</div></div>
+        <div class="node" style="--nc:var(--c-cache)"><span class="dot"></span><span class="n-title">Session Store</span><div class="n-sub">Sticky-session free — Redis-backed sessions</div></div>
+        <div class="node" style="--nc:var(--c-queue)"><span class="dot"></span><span class="n-title">Message Queue</span><div class="n-sub">Kafka / RabbitMQ / SQS — async jobs, event streaming, at-least-once delivery</div></div>
+        <div class="node" style="--nc:var(--c-queue)"><span class="dot"></span><span class="n-title">Pub/Sub &amp; Workers</span><div class="n-sub">Background workers consume events (emails, ETL, webhooks) — idempotency keys required</div></div>
+        <div class="node" style="--nc:var(--c-queue)"><span class="dot"></span><span class="n-title">Dead Letter Queue</span><div class="n-sub">DLQ — poisoned messages after N retries; alerts + manual replay</div></div>
+      </div>
+    </div>
+
+    <div class="flow-arrow"><div class="line"></div><div class="chev"></div></div>
+
+    <!-- DATABASE -->
+    <div class="layer">
+      <div class="layer-head">
+        <span class="tag">06 · Persistence</span>
+        <span class="layer-title">Database Cluster</span>
+        <span class="layer-desc">Single writer, many readers, continuous backup — sharded for horizontal scale</span>
+      </div>
+
+      <div class="db-chain row">
+        <div class="node" style="--nc:var(--c-db)"><span class="dot"></span><span class="n-title">Primary DB (Writer)</span><div class="n-sub">Handles all writes · single source of truth</div></div>
+        <span class="arrow-h">──▶</span>
+        <div class="node" style="--nc:var(--c-db)"><span class="dot"></span><span class="n-title">Read Replica #1</span><div class="n-sub">Async replication · serves reads (⚠️ replication lag / eventual consistency)</div></div>
+        <div class="node" style="--nc:var(--c-db)"><span class="dot"></span><span class="n-title">Read Replica #2</span><div class="n-sub">Cross-zone replica · failover candidate · read-your-writes via primary for strong consistency</div></div>
+        <span class="arrow-h">──▶</span>
+        <div class="node" style="--nc:var(--c-db)"><span class="dot"></span><span class="n-title">Backup / Snapshot</span><div class="n-sub">Point-in-time snapshots → cold storage / another region</div></div>
+      </div>
+
+      <div class="row" style="margin-top:14px">
+        <div class="node" style="--nc:var(--c-db)"><span class="dot"></span><span class="n-title">Sharding Layer</span><div class="n-sub">Consistent hashing / range-based shard key routing · hot-spot mitigation</div></div>
+        <div class="node" style="--nc:var(--c-db)"><span class="dot"></span><span class="n-title">Connection Pooling</span><div class="n-sub">PgBouncer / HikariCP — limits active connections, prevents DB overload</div></div>
+        <div class="node" style="--nc:var(--c-storage)"><span class="dot"></span><span class="n-title">NoSQL / Polyglot Store</span><div class="n-sub">MongoDB / DynamoDB / Cassandra — use-case specific (document, KV, wide-column)</div></div>
+        <div class="node" style="--nc:var(--c-storage)"><span class="dot"></span><span class="n-title">Object / Blob Storage</span><div class="n-sub">S3 / GCS — user uploads, media, static files</div></div>
+        <div class="node" style="--nc:var(--c-storage)"><span class="dot"></span><span class="n-title">Search Index</span><div class="n-sub">Elasticsearch / OpenSearch — full-text &amp; faceted search</div></div>
+        <div class="node" style="--nc:var(--c-storage)"><span class="dot"></span><span class="n-title">Data Warehouse</span><div class="n-sub">Snowflake / BigQuery — analytics &amp; BI, fed by CDC</div></div>
+      </div>
+    </div>
+
+    <div class="flow-arrow"><div class="line"></div><div class="chev"></div></div>
+
+    <!-- CROSS-CUTTING -->
+    <div class="layer">
+      <div class="layer-head">
+        <span class="tag">07 · Cross-Cutting</span>
+        <span class="layer-title">Observability &amp; Delivery</span>
+        <span class="layer-desc">Runs alongside every layer above — not a step in the request path</span>
+      </div>
+      <div class="row">
+        <div class="node" style="--nc:var(--c-observe)"><span class="dot"></span><span class="n-title">Monitoring</span><div class="n-sub">Prometheus / Datadog — metrics, dashboards, SLOs</div></div>
+        <div class="node" style="--nc:var(--c-observe)"><span class="dot"></span><span class="n-title">Centralized Logging</span><div class="n-sub">ELK / Loki — structured logs from every service</div></div>
+        <div class="node" style="--nc:var(--c-observe)"><span class="dot"></span><span class="n-title">Distributed Tracing</span><div class="n-sub">Jaeger / OpenTelemetry — trace a request across services</div></div>
+        <div class="node" style="--nc:var(--c-observe)"><span class="dot"></span><span class="n-title">Alerting / On-call</span><div class="n-sub">PagerDuty — triggered by SLO breaches</div></div>
+        <div class="node" style="--nc:var(--c-observe)"><span class="dot"></span><span class="n-title">CI/CD Pipeline</span><div class="n-sub">Build → test → canary → blue-green / rolling deploy</div></div>
+        <div class="node" style="--nc:var(--c-observe)"><span class="dot"></span><span class="n-title">Feature Flags</span><div class="n-sub">LaunchDarkly / OpenFeature — toggle features without redeploy; dark launches</div></div>
+        <div class="node" style="--nc:var(--c-security)"><span class="dot"></span><span class="n-title">IAM / Auth</span><div class="n-sub">OAuth2 / JWT / SSO — identity across all services</div></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ============ SIDEBAR ============ -->
+  <div class="side">
+
+    <div class="panel-box">
+      <h3>Legend</h3>
+      <div class="legend-item"><span class="legend-dot" style="background:var(--c-client)"></span>Client layer</div>
+      <div class="legend-item"><span class="legend-dot" style="background:var(--c-edge)"></span>DNS / CDN edge</div>
+      <div class="legend-item"><span class="legend-dot" style="background:var(--c-security)"></span>Security / IAM</div>
+      <div class="legend-item"><span class="legend-dot" style="background:var(--c-gateway)"></span>LB / Gateway</div>
+      <div class="legend-item"><span class="legend-dot" style="background:var(--c-zone)"></span>Compute / zones</div>
+      <div class="legend-item"><span class="legend-dot" style="background:var(--c-cache)"></span>Caching</div>
+      <div class="legend-item"><span class="legend-dot" style="background:var(--c-queue)"></span>Queue / async</div>
+      <div class="legend-item"><span class="legend-dot" style="background:var(--c-db)"></span>Database</div>
+      <div class="legend-item"><span class="legend-dot" style="background:var(--c-storage)"></span>Storage / search</div>
+      <div class="legend-item"><span class="legend-dot" style="background:var(--c-observe)"></span>Observability / CI-CD</div>
+    </div>
+
+    <div class="panel-box">
+      <h3>Core Principles Applied</h3>
+      <ul class="principles">
+        <li>No single point of failure — every tier is replicated ≥2×</li>
+        <li>Horizontal scaling via stateless app servers behind an LB</li>
+        <li>Cache-aside pattern reduces read load on the primary DB</li>
+        <li>Async queues decouple slow work from the request/response cycle</li>
+        <li>Read replicas scale reads; writes stay on a single primary (⚠️ eventual consistency)</li>
+        <li>Sharding/consistent hashing scales writes past one machine</li>
+        <li>CDN + edge cache push static content close to the user</li>
+        <li>Health checks + failover keep zones self-healing</li>
+        <li>DLQ prevents message loss; SAGA orchestrates distributed transactions</li>
+      </ul>
+    </div>
+
+    <div class="panel-box">
+      <h3>Related Concepts to Explore</h3>
+      <div class="chip-grid">
+        <span class="chip">CAP Theorem</span>
+        <span class="chip">Consistent Hashing</span>
+        <span class="chip">Rate Limiting</span>
+        <span class="chip">Circuit Breaker</span>
+        <span class="chip">Idempotency Keys</span>
+        <span class="chip">Blue-Green Deploy</span>
+        <span class="chip">Canary Release</span>
+        <span class="chip">Event Sourcing</span>
+        <span class="chip">CQRS</span>
+        <span class="chip">Leader Election</span>
+        <span class="chip">Bloom Filters</span>
+        <span class="chip">Backpressure</span>
+        <span class="chip">SLA / SLO / SLI</span>
+        <span class="chip">Multi-Region Failover</span>
+        <span class="chip">Data Partitioning</span>
+        <span class="chip">Heartbeat / Gossip</span>
+        <span class="chip">SAGA Pattern</span>
+        <span class="chip">Connection Pooling</span>
+        <span class="chip">Cache Invalidation</span>
+        <span class="chip">Polyglot Persistence</span>
+      </div>
+    </div>
+
+    <div class="panel-box">
+      <h3>Resilience Patterns</h3>
+      <ul class="principles">
+        <li><b>Circuit Breaker</b> — stop calling a failing service; fail fast</li>
+        <li><b>Bulkhead</b> — isolate resources so one failure doesn't cascade</li>
+        <li><b>Retry with Backoff</b> — exponential backoff + jitter for transient failures</li>
+        <li><b>Timeout</b> — every remote call has a deadline; no unbounded waits</li>
+        <li><b>SAGA Pattern</b> — distributed transaction via compensating steps (microservices)</li>
+        <li><b>Chaos Engineering</b> — inject failures to validate resilience (Netflix Simian Army)</li>
+      </ul>
+    </div>
+
+    <div class="panel-box">
+      <h3>Storage Decision Guide</h3>
+      <div class="ref-link" style="font-size:10.5px; line-height:1.8;">
+        <b style="color:var(--c-db)">Relational (SQL)</b> — ACID, joins, structured schema<br>
+        <b style="color:var(--c-storage)">Document (NoSQL)</b> — flexible schema, nested data<br>
+        <b style="color:var(--c-cache)">Key-Value Cache</b> — sub-ms reads, TTL, hot data<br>
+        <b style="color:var(--c-queue)">Message Queue</b> — durable async, event-driven<br>
+        <b style="color:var(--c-storage)">Search Index</b> — full-text, faceted, relevance scoring<br>
+        <b style="color:var(--c-storage)">Blob/Object</b> — immutable files, CDN-backed<br>
+        <b style="color:var(--c-storage)">Data Warehouse</b> — OLAP, columnar, BI/analytics
+      </div>
+    </div>
+
+    <div class="panel-box">
+      <h3>Reference</h3>
+      <div class="ref-link">
+        Diagram style and terminology inspired by <a href="https://bytebytego.com" target="_blank">ByteByteGo</a>'s
+        system design newsletter and "System Design Interview" illustrated guides — a good next step for
+        going deeper on any single layer above.
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+  const toggle = document.getElementById('computeToggle');
+  const label = document.getElementById('modeLabel');
+  let micro = false;
+  const sync = () => {
+    toggle.classList.toggle('on', micro);
+    toggle.setAttribute('aria-checked', micro);
+    label.textContent = micro ? 'Microservices' : 'Monolith';
+    ['A','B','C'].forEach(z => {
+      document.getElementById('z'+z).classList.toggle('active', !micro);
+      document.getElementById('z'+z+'-micro').classList.toggle('active', micro);
+    });
+  };
+  toggle.addEventListener('click', () => { micro = !micro; sync(); });
+  toggle.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); micro = !micro; sync(); }
+  });
+</script>
+
+</body>
+</html>
