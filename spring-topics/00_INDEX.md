@@ -104,7 +104,8 @@ The following topics are outlined but not yet fully documented. Each will follow
 
 ### 2. Spring Boot Topics
 
-#### 📄 Spring Boot Basics *(Planned)*
+#### 📄 [Spring Boot Basics](./06_SPRING_BOOT_BASICS.md)
+**Status**: ✅ Complete
 - Spring Boot Features
 - Auto-configuration mechanism
 - Starter Dependencies (web, data-jpa, security, etc.)
@@ -113,7 +114,8 @@ The following topics are outlined but not yet fully documented. Each will follow
 - @SpringBootApplication annotation breakdown
 - Creating custom starters
 
-#### 📄 Spring Boot Configuration *(Planned)*
+#### 📄 [Spring Boot Configuration](./07_SPRING_BOOT_CONFIGURATION.md)
+**Status**: ✅ Complete
 - application.properties vs application.yml
 - @Value vs @ConfigurationProperties
 - Spring Profiles (dev, test, prod)
@@ -124,7 +126,8 @@ The following topics are outlined but not yet fully documented. Each will follow
 
 ### 3. Data Access Layer
 
-#### 📄 Spring Data JPA *(Planned)*
+#### 📄 [Spring Data JPA](./08_SPRING_DATA_JPA.md)
+**Status**: ✅ Complete
 - Repository Hierarchy (CrudRepository, JpaRepository, PagingAndSortingRepository)
 - Derived Query Methods (50+ examples)
 - @Query annotation (JPQL and Native SQL)
@@ -136,7 +139,8 @@ The following topics are outlined but not yet fully documented. Each will follow
 - Entity Graphs
 - Auditing (@CreatedDate, @LastModifiedDate)
 
-#### 📄 Spring Transactions *(Planned)*
+#### 📄 [Spring Transactions](./09_SPRING_TRANSACTIONS.md)
+**Status**: ✅ Complete
 - Transaction Management (Declarative vs Programmatic)
 - @Transactional annotation deep dive
 - Propagation Levels (7 types with examples)
@@ -149,7 +153,8 @@ The following topics are outlined but not yet fully documented. Each will follow
 
 ### 4. Security
 
-#### 📄 Spring Security *(Planned)*
+#### 📄 [Spring Security](./10_SPRING_SECURITY.md)
+**Status**: ✅ Complete
 - Authentication vs Authorization
 - Security Architecture (Filter Chain, Authentication Manager)
 - UserDetailsService implementation
@@ -180,7 +185,8 @@ The following topics are outlined but not yet fully documented. Each will follow
 
 ### 6. Testing
 
-#### 📄 Spring Testing *(Planned)*
+#### 📄 [Spring Testing](./11_SPRING_TESTING.md)
+**Status**: ✅ Complete
 - Testing Strategy (Unit, Integration, E2E)
 - @SpringBootTest
 - @WebMvcTest (Controller tests)
@@ -325,16 +331,16 @@ The following topics are outlined but not yet fully documented. Each will follow
 1. ✅ Dependency Injection & IoC
 2. ✅ Spring Bean Lifecycle
 3. ✅ Spring MVC Request Flow
-4. Spring Data JPA (Repositories, Queries)
-5. @Transactional (Propagation, Isolation)
-6. Spring Security Basics
+4. ✅ Spring Data JPA (Repositories, Queries)
+5. ✅ @Transactional (Propagation, Isolation)
+6. ✅ Spring Security Basics
 7. REST API Best Practices
 8. Exception Handling
 
 **Should Know** (Important):
 1. ✅ Spring AOP
-2. Spring Boot Auto-configuration
-3. Testing (Unit and Integration)
+2. ✅ Spring Boot Auto-configuration
+3. ✅ Testing (Unit and Integration)
 4. ✅ Caching
 5. ✅ Microservices Patterns
 6. Performance Optimization
@@ -399,9 +405,9 @@ Build these to solidify understanding:
 ## 📊 Documentation Statistics
 
 - **Total Topics**: 16
-- **Completed**: 5 (Core, DI, Beans, AOP, MVC)
+- **Completed**: 11 (Core, DI, Beans, AOP, MVC, Boot Basics, Configuration, JPA, Transactions, Security, Testing)
 - **In Progress**: 0
-- **Planned**: 11
+- **Planned**: 5
 
 ### Completed Documentation Stats
 
@@ -477,20 +483,20 @@ Track your progress:
 - [x] Bean lifecycle
 - [x] AOP
 - [x] Spring MVC
-- [ ] Spring Boot basics
-- [ ] Configuration
+- [x] Spring Boot basics
+- [x] Configuration
 
 ### Data Access
-- [ ] Spring Data JPA
-- [ ] Transactions
-- [ ] Query methods
-- [ ] Relationships
+- [x] Spring Data JPA
+- [x] Transactions
+- [x] Query methods
+- [x] Relationships
 
 ### Security
-- [ ] Authentication
-- [ ] Authorization
-- [ ] JWT
-- [ ] OAuth2
+- [x] Authentication
+- [x] Authorization
+- [x] JWT
+- [x] OAuth2
 
 ### REST & Web
 - [ ] REST APIs
@@ -499,10 +505,10 @@ Track your progress:
 - [ ] Documentation
 
 ### Testing
-- [ ] Unit testing
-- [ ] Integration testing
-- [ ] MockMvc
-- [ ] Test containers
+- [x] Unit testing
+- [x] Integration testing
+- [x] MockMvc
+- [x] Test containers
 
 ### Microservices
 - [ ] Service discovery
